@@ -1,7 +1,15 @@
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 
 import RoleSelectionModal from "./components/RoleSelectionModal";
+import BlurText from "./components/ui/BlurText";
+import CountUp from "./components/ui/CountUp";
+import ShinyText from "./components/ui/ShinyText";
+import SpotlightCard from "./components/ui/SpotlightCard";
+import ScrollProgress from "./components/ui/ScrollProgress";
+import FaqAccordion from "./components/ui/FaqAccordion";
+import InteractiveBackground from "./components/ui/InteractiveBackground";
+import TiltCard from "./components/ui/TiltCard";
 import { SIGN_IN_URL, SIGN_UP_URL, BOT_URL, CONTACT_EMAIL, GITHUB_URL, asset } from "./config";
 import { BRAND_PATHS } from "./brandIcons";
 
@@ -136,6 +144,20 @@ const SERVICES = [
   { label: "AI Face Detection", sub: "Session monitoring and structured scoring", href: "#feat-video" },
   { label: "Hiring Analytics", sub: "Funnel, score and velocity insights", href: "#feat-analytics" },
   { label: "Integrations", sub: "ATS, Slack, GitHub and more", href: "#integrations" },
+];
+
+const HERO_STATS = [
+  { to: 4200, suffix: "+", label: "Engineering teams" },
+  { to: 98, suffix: "k", label: "Interviews run" },
+  { to: 2.1, decimals: 1, suffix: "×", label: "Faster hiring cycle" },
+];
+
+const FAQ_ITEMS = [
+  { q: "How long does setup take?", a: "About five minutes. Create a session, share the link, and the editor, video and scoring are ready. Traditional setups usually take two to three days." },
+  { q: "What does the free plan include?", a: "Five sessions a month with the full editor and video, up to two participants per session, and seven days of session history. The Team plan is $49 a month for up to 10 seats and adds unlimited sessions, AI scoring rubrics, ATS integrations and the analytics dashboard." },
+  { q: "Which languages can candidates run code in?", a: "More than 12. Code runs in a real-time sandbox that both the candidate and the interviewer see, with output shown instantly." },
+  { q: "How does the AI scoring work?", a: "InterVue scores each competency against a rubric, flags subjective language in feedback, and produces a report after the session. Interviewers still make the call; the rubric gives them structured evidence to base it on." },
+  { q: "Does it work with our ATS and other tools?", a: "Scorecards can be pushed to Greenhouse, and candidate reports export to your ATS. Slack, GitHub, Calendly, Notion, Linear and Zapier are also supported, and anything else can connect through the REST API and webhooks." },
 ];
 
 const FOOTER_TARGETS = { Features: "#features", Pricing: "#pricing" };
@@ -452,7 +474,7 @@ const tabContent = { board: <KanbanBoard />, code: <CodeEditorMock />, video: <V
 
 function Marquee() {
   return (
-    <div style={{ overflow: "hidden", padding: "24px 0" }}>
+    <div className="marquee-fade" style={{ overflow: "hidden", padding: "24px 0" }}>
       <div className="marquee-track">
         {[...BRAND_LOGOS, ...BRAND_LOGOS].map((b, i) => (
           <div key={i} style={{ display: "flex", alignItems: "center", gap: 8, opacity: 0.7, transition: "opacity 0.2s", cursor: "default" }}
@@ -541,7 +563,11 @@ export default function InterVueLanding() {
   color: "#0f172a",
   overflowX: "hidden",
   minHeight: "100vh",
+  position: "relative",
+  isolation: "isolate",
 }}>
+      <InteractiveBackground />
+      <ScrollProgress />
 
       {/* ── NAVBAR ── */}
       <nav
@@ -666,13 +692,23 @@ export default function InterVueLanding() {
             <motion.div variants={fadeUp}>
               <div style={{ display: "inline-flex", alignItems: "center", gap: 6, border: "1px solid #bfdbfe", background: "#eff6ff", borderRadius: 20, padding: "4px 12px 4px 6px", marginBottom: 24 }}>
                 <span style={{ background: "#060607", color: "#fff", fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 12, letterSpacing: "0.05em", textTransform: "uppercase" }}>New</span>
-                <span style={{ fontSize: 13, color: "#5c6377", fontWeight: 500 }}>AI-powered Transparent Interviewing</span>
+                <ShinyText>AI-powered Transparent Interviewing</ShinyText>
               </div>
             </motion.div>
 
-            <motion.h1 className="hero-title" variants={fadeUp} style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-1.5px", color: "#0f172a", marginBottom: 24 }}>
-              Technical interviews<br />that actually <span style={{ color: "#4b515f" }}>work.</span>
-            </motion.h1>
+            <motion.div variants={fadeUp}>
+              <BlurText
+                as="h1"
+                className="hero-title"
+                style={{ fontSize: 52, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-1.5px", color: "#0f172a", marginBottom: 24 }}
+                segments={[
+                  { text: "Technical interviews" },
+                  { br: true },
+                  { text: "that actually" },
+                  { text: "work.", style: { color: "#4b515f" } },
+                ]}
+              />
+            </motion.div>
 
             <motion.p variants={fadeUp} style={{ fontSize: 17, lineHeight: 1.65, color: "#475569", marginBottom: 28, maxWidth: 460, fontWeight: 400 }}>
               InterVue gives engineering teams a collaborative code editor, live video, and AI-driven scoring in one platform — so every hire decision is backed by signal, not gut feeling.
@@ -698,9 +734,9 @@ export default function InterVueLanding() {
             </motion.div>
 
             <motion.div className="hero-stats" variants={fadeUp} style={{ display: "flex", gap: 32, paddingTop: 20, borderTop: "1px solid #f1f5f9" }}>
-              {[{ value: "4,200+", label: "Engineering teams" }, { value: "98k", label: "Interviews run" }, { value: "2.1×", label: "Faster hiring cycle" }].map((stat) => (
+              {HERO_STATS.map((stat) => (
                 <div key={stat.label}>
-                  <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.5px" }}>{stat.value}</div>
+                  <div style={{ fontSize: 24, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.5px" }}><CountUp to={stat.to} decimals={stat.decimals || 0} suffix={stat.suffix} /></div>
                   <div style={{ fontSize: 13, color: "#64748b", fontWeight: 400, marginTop: 2 }}>{stat.label}</div>
                 </div>
               ))}
@@ -716,7 +752,7 @@ export default function InterVueLanding() {
     delay: 0.2,
   }}
 >
-<div className="hero-preview">
+<TiltCard className="hero-preview">
   <div className="browser-frame">
       <div className="glow"></div>
     <div className="browser-header">
@@ -743,13 +779,13 @@ export default function InterVueLanding() {
   }}
 />
   </div>
-</div>
+</TiltCard>
 </motion.div>
         </div>
       </section>
 
       {/* ── TRUSTED BY MARQUEE ── */}
-      <div style={{ borderTop: "1px solid #f1f5f9", borderBottom: "1px solid #f1f5f9", background: "#f8fafc" }}>
+      <div style={{ borderTop: "1px solid #f1f5f9", borderBottom: "1px solid #f1f5f9", background: "rgba(248,250,252,0.72)" }}>
         <div className="pad-x" style={{ maxWidth: 1280, margin: "0 auto", padding: "0 32px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 24, paddingTop: 20, marginBottom: 4 }}>
             <span style={{ fontSize: 12, fontWeight: 600, color: "#94a3b8", letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap" }}>Trusted by teams at</span>
@@ -777,8 +813,9 @@ export default function InterVueLanding() {
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
-              <button key={tab.id} className="tab-btn" role="tab" aria-selected={active} onClick={() => setActiveTab(tab.id)} style={{ display: "flex", alignItems: "center", gap: 7, padding: "10px 18px", border: "none", borderBottom: active ? "2px solid #2563eb" : "2px solid transparent", background: "transparent", fontSize: 14, fontWeight: active ? 600 : 400, color: active ? "#2563eb" : "#64748b", cursor: "pointer", transition: "all 0.15s", marginBottom: -1, fontFamily: "inherit" }}>
+              <button key={tab.id} className="tab-btn" role="tab" aria-selected={active} onClick={() => setActiveTab(tab.id)} style={{ position: "relative", display: "flex", alignItems: "center", gap: 7, padding: "10px 18px", border: "none", background: "transparent", fontSize: 14, fontWeight: active ? 600 : 400, color: active ? "#2563eb" : "#64748b", cursor: "pointer", transition: "color 0.15s", marginBottom: -1, fontFamily: "inherit" }}>
                 <tab.Icon />{tab.label}
+                {active && <motion.span layoutId="tab-underline" className="tab-underline" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
               </button>
             );
           })}
@@ -794,7 +831,7 @@ export default function InterVueLanding() {
       {FEATURES.map((feat, idx) => {
         const isEven = idx % 2 === 0;
         return (
-          <section key={feat.tag} id={`feat-${feat.visual}`} style={{ background: idx % 2 === 1 ? "#f8fafc" : "#fff", borderTop: "1px solid #f1f5f9" }}>
+          <section key={feat.tag} id={`feat-${feat.visual}`} style={{ background: idx % 2 === 1 ? "rgba(248,250,252,0.72)" : "rgba(255,255,255,0.72)", borderTop: "1px solid #f1f5f9" }}>
             <div className="pad-section feature-grid" style={{ maxWidth: 1280, margin: "0 auto", padding: "80px 32px", display: "grid", gridTemplateColumns: "0.95fr 1.25fr", gap: 80, alignItems: "center" }}>
               <motion.div className="feature-text" initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }} variants={fadeUp} style={{ order: isEven ? 0 : 1 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "#636b7d", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 14 }}>{feat.tag}</div>
@@ -854,7 +891,7 @@ export default function InterVueLanding() {
       </section>
 
       {/* ── INTEGRATIONS ── */}
-      <section id="integrations" style={{ borderTop: "1px solid #f1f5f9", background: "#f8fafc" }}>
+      <section id="integrations" style={{ borderTop: "1px solid #f1f5f9", background: "rgba(248,250,252,0.72)" }}>
         <div className="pad-section" style={{ maxWidth: 1280, margin: "0 auto", padding: "80px 32px" }}>
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }} variants={fadeUp} style={{ textAlign: "center", marginBottom: 56 }}>
             <div style={{ fontSize: 11, fontWeight: 700, color: "#707fa1", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>INTEGRATIONS</div>
@@ -866,14 +903,14 @@ export default function InterVueLanding() {
               <motion.div key={intg.name} style={{ display: "flex" }}
                 initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.45, delay: (i % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}>
-              <a href="#" className="integration-card">
+              <SpotlightCard as="a" href="#" className="integration-card">
                 <div className="intg-top">
                   <div className="intg-logo"><BrandMark id={intg.id} /></div>
                   <span className="intg-cat">{intg.category}</span>
                 </div>
                 <div className="intg-name">{intg.name} <span className="intg-arrow"><Icon.ArrowRight /></span></div>
                 <p className="intg-sub">{intg.sub}</p>
-              </a>
+              </SpotlightCard>
               </motion.div>
             ))}
           </div>
@@ -896,7 +933,7 @@ export default function InterVueLanding() {
               { quote: "InterVue is the first tool that actually mirrors what writing code is like on the job. Candidates tell us it's the most comfortable interview they've had.", name: "Marcus Johansson", title: "Head of Talent, Figma", initials: "MJ", color: "#7c3aed" },
               { quote: "The analytics surfaced bias patterns in our interview panel we didn't even know existed. That's the kind of insight that changes hiring culture.", name: "Anita Rowe", title: "Director of Engineering, Notion", initials: "AR", color: "#059669" },
             ].map((t, i) => (
-              <motion.div key={t.name} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-40px" }} custom={i} variants={fadeUp}
+              <SpotlightCard key={t.name} initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-40px" }} custom={i} variants={fadeUp}
                 whileHover={{ scale: 1.02, boxShadow: "0 8px 24px rgba(0,0,0,0.07)" }}
                 style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: "28px 24px", transition: "box-shadow 0.15s" }}>
                 <div style={{ fontSize: 32, color: "#e2e8f0", fontWeight: 800, lineHeight: 1, marginBottom: 16 }}>"</div>
@@ -908,8 +945,26 @@ export default function InterVueLanding() {
                     <div style={{ fontSize: 12, color: "#64748b", fontWeight: 400 }}>{t.title}</div>
                   </div>
                 </div>
-              </motion.div>
+              </SpotlightCard>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section id="faq" style={{ borderTop: "1px solid #f1f5f9", background: "rgba(248,250,252,0.72)" }}>
+        <div className="pad-section" style={{ maxWidth: 1280, margin: "0 auto", padding: "80px 32px" }}>
+          <div className="faq-grid">
+            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-60px" }} variants={fadeUp}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "#636b7d", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 12 }}>FAQ</div>
+              <h2 className="sec-title" style={{ fontSize: 34, fontWeight: 800, letterSpacing: "-0.8px", color: "#0f172a", lineHeight: 1.15, marginBottom: 14 }}>Questions teams ask before switching</h2>
+              <p style={{ fontSize: 16, color: "#475569", lineHeight: 1.65, maxWidth: 380 }}>
+                Something missing? Write to <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: "#5a678e", fontWeight: 600 }}>{CONTACT_EMAIL}</a>.
+              </p>
+            </motion.div>
+            <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+              <FaqAccordion items={FAQ_ITEMS} />
+            </motion.div>
           </div>
         </div>
       </section>
@@ -957,7 +1012,7 @@ export default function InterVueLanding() {
       </section>
 
       {/* ── FINAL CTA BANNER ── */}
-      <section style={{ borderTop: "1px solid #f1f5f9", background: "#f8fafc" }}>
+      <section style={{ borderTop: "1px solid #f1f5f9", background: "rgba(248,250,252,0.72)" }}>
         <div className="pad-section" style={{ maxWidth: 1280, margin: "0 auto", padding: "80px 32px", textAlign: "center" }}>
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
             <h2 className="sec-title" style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-1px", color: "#0f172a", marginBottom: 16, lineHeight: 1.1 }}>Transform Your Technical Hiring</h2>
